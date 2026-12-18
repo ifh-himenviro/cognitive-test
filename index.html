@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intensiv Filter Himenviro - Cognitive Test</title>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --accent-color: #3498db;
+      --accent-hover: #2980b9;
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-color: #333;
+      --danger-color: #e74c3c;
+      --success-color: #27ae60;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      background-color: var(--card-bg);
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      position: relative;
+    }
+
+    h1 { color: var(--primary-color); text-align: center; margin-bottom: 5px; }
+    h2 { color: var(--accent-color); text-align: center; margin-top: 0; font-weight: 400; font-size: 1.5rem; }
+    h3 { border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 30px; color: var(--primary-color); }
+
+    /* Form Styles */
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-weight: 500; margin-bottom: 8px; color: var(--primary-color); }
+    
+    input[type="text"], input[type="email"], input[type="tel"], select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      box-sizing: border-box; /* Fixes padding width issues */
+      transition: border-color 0.3s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-color);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    /* Button Styles */
+    button {
+      background-color: var(--accent-color);
+      color: white;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.3s;
+    }
+    button:hover { background-color: var(--accent-hover); }
+    button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+
+    /* Alert Box */
+    .alert-box {
+      background-color: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+      padding: 15px;
+      border-radius: 6px;
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    /* Camera Styling */
+    .camera-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      display: none; /* Hidden initially */
+    }
+    #camFeed {
+      width: 160px;
+      height: 120px;
+      background-color: #000;
+      border: 4px solid #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      object-fit: cover;
+    }
+    .cam-status {
+      background: var(--success-color);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      margin-top: -10px;
+      z-index: 1002;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    /* Timer */
+    .timer-badge {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--danger-color);
+      color: white;
+      font-weight: bold;
+      font-size: 1.2rem;
+      padding: 10px 20px;
+      border-radius: 50px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      z-index: 999;
+      display: none; /* Hidden initially */
+    }
+
+    /* Question Styles */
+    .question-card {
+      background: #fdfdfd;
+      border: 1px solid #eee;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+    }
+    .question-text { font-weight: 600; font-size: 1.1rem; margin-bottom: 15px; }
+    
+    .option-label {
+      display: block;
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .option-label:hover { background-color: #f0f8ff; border-color: var(--accent-color); }
+    input[type="radio"] { margin-right: 10px; transform: scale(1.2); }
+    input[type="radio"]:checked + span { font-weight: bold; color: var(--accent-color); }
+
+    /* Result Page */
+    .result-box {
+      text-align: center;
+      padding: 40px;
+      border-radius: 8px;
+      background: #f9f9f9;
+      margin-bottom: 20px;
+    }
+    .score-big { font-size: 3rem; font-weight: bold; color: var(--primary-color); }
+    .status-pass { color: var(--success-color); font-size: 1.5rem; font-weight: bold; }
+    .status-fail { color: var(--danger-color); font-size: 1.5rem; font-weight: bold; }
+
+    /* Feedback */
+    .feedback-area { margin-top: 30px; }
+    .feedback-msg { padding: 10px; border-radius: 4px; margin-top: 10px; text-align: center; display: none; }
+    .msg-success { background-color: #d4edda; color: #155724; }
+    .msg-error { background-color: #f8d7da; color: #721c24; }
+
+    /* Utility */
+    .hidden { display: none !important; }
+    .spinner {
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top: 3px solid #fff;
+      width: 20px; height: 20px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+    /* Mobile adjustments */
+    @media (max-width: 600px) {
+      .container { padding: 20px; }
+      #camFeed { width: 100px; height: 75px; }
+      .timer-badge { font-size: 1rem; padding: 8px 15px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Floating Elements -->
+  <div id="timerBadge" class="timer-badge">15:00</div>
+  
+  <div id="cameraWrapper" class="camera-container">
+    <video id="camFeed" autoplay playsinline muted></video>
+    <div class="cam-status">CAMERA ON ●</div>
+  </div>
+
+  <!-- PAGE 1: Applicant Details -->
+  <div id="ApplicantForm" class="container">
+    <h1>Intensiv Filter Himenviro</h1>
+    <h2>Cognitive Assessment</h2>
+    
+    <div class="alert-box">
+      <strong>Instructions:</strong><br>
+      1. Camera access is mandatory.<br>
+      2. <strong>Do not switch tabs</strong>.<br>
+      3. Ensure you have a stable internet connection.
+    </div>
+
+    <h3>Applicant Details</h3>
+    <form id="detailsForm">
+      <div class="form-group">
+        <label for="ApplicantName">Full Name</label>
+        <input type="text" id="ApplicantName" placeholder="Enter your full name" required>
+      </div>
+      <div class="form-group">
+        <label for="ApplicantEmail">Email Address</label>
+        <input type="email" id="ApplicantEmail" placeholder="name@example.com" required>
+      </div>
+      <div class="form-group">
+        <label for="ApplicantMobile">Mobile Number</label>
+        <input type="tel" id="ApplicantMobile" placeholder="10-digit mobile number" required pattern="[0-9]{10}" title="Please enter a valid 10-digit number">
+      </div>
+      <div class="form-group">
+        <label for="ApplicantDepartment">Applying Department</label>
+        <select id="ApplicantDepartment" required>
+          <option value="">-- Select Department --</option>
+          <option value="MIS">MIS</option>
+          <option value="Purchase">Purchase</option>
+          <option value="Production">Production</option>
+          <option value="Quality Assurance">Quality Assurance</option>
+          <option value="Quality Control">Quality Control</option>
+          <option value="IT">IT</option>
+          <option value="Finance">Finance</option>
+          <option value="Store">Store</option>
+          <option value="Sales">Sales</option>
+          <option value="HR">HR</option>
+          <option value="Project">Project</option>
+          <option value="Marketing">Marketing</option>
+          <option value="Operations">Operations</option>
+          <option value="Operators">Operators</option>
+          <option value="Programmer">Programmer</option>
+          <option value="Management">Management</option>
+        </select>
+      </div>
+      
+      <div style="margin-top: 30px;">
+        <button type="submit" id="startBtn">Next: Camera Check & Start Test</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PAGE 2: The Test -->
+  <div id="testPage" class="container hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <h2 style="margin:0; text-align:left;">Assessment Questions</h2>
+    </div>
+    
+    <form id="testForm">
+      <div id="questionsContainer"></div>
+      
+      <div style="text-align:center; margin-top: 30px;">
+        <button type="submit" id="submitTestBtn">Submit Assessment</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PAGE 3: Results -->
+  <div id="resultPage" class="container hidden">
+    <h1>Assessment Complete</h1>
+    
+    <div class="result-box">
+      <div>Your Score</div>
+      <div class="score-big"><span id="scoreValue">0</span> / <span id="totalQuestionsValue">0</span></div>
+      <div id="resultValue" class="status-pass">Checking result...</div>
+    </div>
+
+    <div class="feedback-area">
+      <h3>Feedback</h3>
+      <div class="form-group">
+        <label>How was your test experience?</label>
+        <textarea id="feedbackText" rows="3" placeholder="Write your feedback here..."></textarea>
+      </div>
+      <button type="button" id="submitFeedbackBtn" style="background-color: var(--primary-color);">Submit Feedback</button>
+      <div id="feedbackMessage" class="feedback-msg"></div>
+    </div>
+  </div>
+
+<script>
+// ============================================================
+// PASTE your Apps Script web app URL here (ends with /exec).
+// Get it from: Apps Script > Deploy > Manage deployments > Web app URL
+// ============================================================
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyLVoD5igdWGXhm0E9muXON_x1yoeVN3ag2yGET9Tj5POkWR8tKHozYmj1JeWwml5-7gQ/exec';
+
+let questions = [];
+let rowIndex = 0;
+let startTime = '';
+let timerInterval;
+let tabSwitchCount = 0;
+let isDisqualified = false;
+let testActive = false;
+let isSubmitting = false; // Prevents double submission
+let retryArgs = null;     // Remembers how to retry a failed submission
+let responsesRow = 0;     // Row in 'Responses' sheet (used for feedback)
+let feedbackCol = 0;      // Feedback column in 'Responses' sheet
+
+/**
+ * Calls a function in Code.gs through the web app URL.
+ * Sent as text/plain so the browser does not need a CORS pre-check.
+ * Returns a Promise that resolves with the server's data or rejects with an Error.
+ */
+function callServer(action, payload) {
+  return fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: action, payload: payload })
+  })
+  .then(function(response) { return response.text(); })
+  .then(function(text) {
+    let res;
+    try {
+      res = JSON.parse(text);
+    } catch (e) {
+      throw new Error('The server did not respond correctly. Please try again or contact HR.');
+    }
+    if (!res.ok) {
+      throw new Error(res.error || 'Unknown server error.');
+    }
+    return res.data;
+  })
+  .catch(function(err) {
+    if (err instanceof TypeError) {
+      // fetch() fails with TypeError when the network is down / blocked
+      throw new Error('Network problem. Please check your internet connection and try again.');
+    }
+    throw err;
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+
+  // 1. Handle Applicant Details & Camera Request
+  document.getElementById('detailsForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('startBtn');
+
+    // UI Feedback
+    btn.innerHTML = '<span class="spinner"></span> Requesting Camera Access...';
+    btn.disabled = true;
+
+    // Browser / in-app browser (WhatsApp, Gmail app, etc.) has no camera support
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      alert(getCameraHelpMessage(null));
+      resetStartButton();
+      return;
+    }
+
+    navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      .then(function(stream) {
+        // Camera success
+        const video = document.getElementById('camFeed');
+        video.srcObject = stream;
+
+        // Show camera UI
+        document.getElementById('cameraWrapper').style.display = "flex";
+
+        btn.innerHTML = '<span class="spinner"></span> Processing Details...';
+        submitDetailsToServer(); // Proceed to server submission
+      })
+      .catch(function(err) {
+        // Camera denied / failed - show the exact reason and fix
+        alert(getCameraHelpMessage(err));
+        resetStartButton();
+        console.error("Camera error: ", err);
+      });
+  });
+
+  // 2. Submit Test Logic
+  document.getElementById('testForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (retryArgs) {
+      submitTestProcess(retryArgs.forced, retryArgs.isTimeout); // Retry a failed submission
+    } else {
+      submitTestProcess(false, false); // Normal submission
+    }
+  });
+
+  // 3. Feedback Logic
+  document.getElementById('submitFeedbackBtn').addEventListener('click', function() {
+    const feedback = document.getElementById('feedbackText').value.trim();
+    const msgDiv = document.getElementById('feedbackMessage');
+
+    if (!feedback) {
+      msgDiv.textContent = 'Please enter text before submitting.';
+      msgDiv.className = 'feedback-msg msg-error';
+      msgDiv.style.display = 'block';
+      return;
+    }
+
+    const btn = document.getElementById('submitFeedbackBtn');
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+
+    callServer('saveFeedback', {
+      rowIndex: rowIndex,
+      feedback: feedback,
+      responsesRow: responsesRow,
+      feedbackCol: feedbackCol
+    })
+    .then(function(result) {
+      msgDiv.textContent = 'Feedback submitted successfully.';
+      msgDiv.className = 'feedback-msg msg-success';
+      msgDiv.style.display = 'block';
+      document.getElementById('feedbackText').value = '';
+      btn.textContent = "Submitted";
+    })
+    .catch(function(error) {
+      msgDiv.textContent = 'Could not save feedback: ' + error.message;
+      msgDiv.className = 'feedback-msg msg-error';
+      msgDiv.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = "Submit Feedback";
+    });
+  });
+
+  // 4. Tab Switching / Visibility Listener
+  document.addEventListener("visibilitychange", function() {
+    if (!testActive) return;
+
+    if (document.hidden) {
+      tabSwitchCount++;
+
+      if (tabSwitchCount === 1) {
+        alert("⚠️ WARNING 1/2\nYou switched tabs. Please stay on the test page.\nOne more violation and you will be disqualified.");
+      } else if (tabSwitchCount === 2) {
+        alert("⚠️ FINAL WARNING\nIf you switch tabs again, your test will be terminated immediately.");
+      } else if (tabSwitchCount >= 3) {
+        isDisqualified = true;
+        testActive = false;
+        clearInterval(timerInterval);
+
+        document.getElementById('questionsContainer').innerHTML = "<h2 style='color:red; text-align:center;'>DISQUALIFIED</h2><p style='text-align:center'>Multiple tab switches detected.</p>";
+
+        alert("❌ DISQUALIFIED\nTest submitted automatically as Disqualified.");
+        submitTestProcess(true, false);
+      }
+    }
+  });
+});
+
+/**
+ * Resets the start button after a camera failure.
+ */
+function resetStartButton() {
+  const btn = document.getElementById('startBtn');
+  btn.innerHTML = "Next: Camera Check & Start Test";
+  btn.disabled = false;
+}
+
+/**
+ * Stops the camera stream and hides the camera box.
+ */
+function stopCamera() {
+  const video = document.getElementById('camFeed');
+  if (video.srcObject) {
+    video.srcObject.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+  }
+  document.getElementById('cameraWrapper').style.display = 'none';
+}
+
+/**
+ * Builds a clear message telling the candidate WHY the camera failed and how to fix it.
+ */
+function getCameraHelpMessage(err) {
+  const ua = navigator.userAgent || '';
+  const inAppBrowser = /WhatsApp|FBAN|FBAV|Instagram|LinkedInApp|Line\/|GSA\/|; wv\)/i.test(ua);
+  const name = (err && err.name) ? err.name : '';
+  let msg = "Camera access is MANDATORY for this test.\n\n";
+
+  if (!err || inAppBrowser) {
+    msg += "This browser cannot open the camera.\n" +
+           "Please COPY this test link and open it directly in Google Chrome (Android / PC) or Safari (iPhone).";
+  } else if (name === 'NotAllowedError' || name === 'SecurityError') {
+    msg += "Camera permission is blocked.\n" +
+           "Tap the lock/camera icon in the address bar, set Camera to 'Allow', then reload this page.\n" +
+           "On Windows also check: Settings > Privacy > Camera > allow apps/browser to use the camera.";
+  } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+    msg += "No camera was found on this device.\n" +
+           "Please use a laptop with a webcam or a mobile phone.";
+  } else if (name === 'NotReadableError' || name === 'AbortError') {
+    msg += "Your camera is being used by another app (Zoom, Teams, WhatsApp call, etc.).\n" +
+           "Close that app and try again.";
+  } else {
+    msg += "Could not start the camera (" + (name || 'Unknown error') + ").\n" +
+           "Please open this link in Google Chrome and try again.";
+  }
+  return msg;
+}
+
+function submitDetailsToServer() {
+  const ApplicantData = {
+    name: document.getElementById('ApplicantName').value,
+    email: document.getElementById('ApplicantEmail').value,
+    mobile: document.getElementById('ApplicantMobile').value,
+    department: document.getElementById('ApplicantDepartment').value
+  };
+
+  callServer('submitApplicantDetails', ApplicantData)
+    .then(function(result) {
+      questions = result.questions;
+      rowIndex = result.rowIndex;
+      startTime = result.startTime;
+
+      populateQuestions(questions);
+
+      // Switch Views
+      document.getElementById('ApplicantForm').classList.add('hidden');
+      document.getElementById('testPage').classList.remove('hidden');
+      document.getElementById('timerBadge').style.display = "block";
+
+      // Start Test Logic
+      testActive = true;
+      startTimer(15 * 60); // 15 Minutes
+    })
+    .catch(function(error) {
+      stopCamera(); // Do not leave the camera running on the details page
+      alert("Error: " + error.message);
+      resetStartButton();
+    });
+}
+
+/**
+ * forcedDisqualification: true when disqualified for tab switching
+ * isTimeout: true when the timer ran out (unanswered questions are allowed)
+ */
+function submitTestProcess(forcedDisqualification, isTimeout) {
+  if (isSubmitting) return;
+
+  const submitBtn = document.getElementById('submitTestBtn');
+
+  // Gather Answers FIRST (timer and camera keep running if we have to stop here)
+  const answers = [];
+  if (!forcedDisqualification) {
+    let allAnswered = true;
+    for (let i = 0; i < questions.length; i++) {
+      const selected = document.querySelector(`input[name="question${i}"]:checked`);
+      if (selected) {
+        answers.push(selected.value);
+      } else {
+        answers.push(''); // Saved as "Not Answered" on the server
+        allAnswered = false;
+      }
+    }
+
+    // Manual submit needs all answers; on timeout we submit whatever is answered
+    if (!allAnswered && !isTimeout) {
+      alert("Please answer all questions before submitting.");
+      return;
+    }
+  }
+
+  isSubmitting = true;
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<span class="spinner"></span> Submitting...';
+
+  testActive = false;
+  clearInterval(timerInterval);
+
+  // Stop Camera
+  stopCamera();
+  document.getElementById('timerBadge').style.display = "none";
+
+  callServer('submitTest', {
+    rowIndex: rowIndex,
+    answers: answers,
+    startTime: startTime,
+    isDisqualified: forcedDisqualification
+  })
+  .then(function(result) {
+    isSubmitting = false;
+    retryArgs = null;
+    responsesRow = result.responsesRow;
+    feedbackCol = result.feedbackCol;
+
+    document.getElementById('testPage').classList.add('hidden');
+    document.getElementById('resultPage').classList.remove('hidden');
+
+    document.getElementById('scoreValue').innerText = result.score;
+    document.getElementById('totalQuestionsValue').innerText = result.totalQuestions;
+
+    const resultElem = document.getElementById('resultValue');
+
+    if (result.result.includes('Disqualified')) {
+      resultElem.innerText = '❌ Disqualified (Tab Switching)';
+      resultElem.className = 'status-fail';
+    } else if (result.result === 'Pass') {
+      resultElem.innerText = '🎉 Congratulations! You Passed.';
+      resultElem.className = 'status-pass';
+    } else {
+      resultElem.innerText = '⚠️ You did not pass.';
+      resultElem.className = 'status-fail';
+    }
+  })
+  .catch(function(error) {
+    isSubmitting = false;
+    retryArgs = { forced: forcedDisqualification, isTimeout: isTimeout };
+    alert('Submission Failed: ' + error.message);
+    submitBtn.disabled = false;
+    submitBtn.innerText = 'Retry Submit';
+  });
+}
+
+function populateQuestions(questions) {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+  questions.forEach(function(q, index) {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+
+    const title = document.createElement('div');
+    title.className = 'question-text';
+    title.innerText = `${index+1}. ${q.question}`;
+    card.appendChild(title);
+
+    q.options.forEach(function(option) {
+      const label = document.createElement('label');
+      label.className = 'option-label';
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = `question${index}`;
+      radio.value = option.value;
+
+      const span = document.createElement('span');
+      span.innerText = `${option.text}`; // Removed "A." prefix, kept cleaner
+
+      label.appendChild(radio);
+      label.appendChild(span);
+      card.appendChild(label);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+let remainingTime = 0;
+function startTimer(duration) {
+  remainingTime = duration;
+  const display = document.getElementById('timerBadge');
+
+  function update() {
+    const m = Math.floor(remainingTime/60);
+    const s = remainingTime%60;
+    display.textContent = `${m<10?'0'+m:m}:${s<10?'0'+s:s}`;
+
+    if (remainingTime < 60) {
+        display.style.background = "#c0392b"; // Darker red near end
+        display.style.animation = "pulse 1s infinite";
+    }
+
+    if (--remainingTime < 0) {
+      clearInterval(timerInterval);
+      testActive = false;
+      alert("Time is up! Submitting your answers.");
+      submitTestProcess(false, true); // Timeout: submit whatever is answered
+    }
+  }
+
+  update();
+  timerInterval = setInterval(update, 1000);
+}
+</script>
+</body>
+</html>
